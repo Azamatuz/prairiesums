@@ -53,8 +53,8 @@ function when(iso) {
     <RouterLink to="/parent" class="back">← {{ t('parent.title') }}</RouterLink>
     <div class="parent-head">
       <h1><span aria-hidden="true">{{ data.child.avatar }}</span> {{ t('stats.title', { name: data.child.display_name }) }}</h1>
-      <div class="segmented" role="radiogroup" aria-label="Time range">
-        <label v-for="[key, label] in RANGES" :key="key" :class="{ on: range === key }">
+      <div class="form-actions" role="radiogroup" aria-label="Time range">
+        <label v-for="[key, label] in RANGES" :key="key" class="check">
           <input v-model="range" type="radio" name="range" :value="key" /> {{ t(label) }}
         </label>
       </div>
