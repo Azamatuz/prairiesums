@@ -1,77 +1,72 @@
 # Render Blueprint: Dashboard > New > Blueprint > pick this repo.
-# Fixed-size instances (no autoscaling), so a traffic spike makes the site
-# slower, never the bill bigger. Plan ids were renamed by Render in 2026:
-# check render.com/docs/blueprint-spec and adjust `plan:` if the deploy complains.
 #
-# The app is called Prairie Sums. The resource ids below (mathsprout, mathsprout-db, ...)
-# keep the old name ON PURPOSE: in a Blueprint a new name means a NEW service and a NEW,
-# EMPTY database. Rename what people see in the Render dashboard instead (Settings > Name).
+# Launch setup, about $14.30 a month (render.com/pricing, December 2026):
+#   web $7 + database $6 + 1 GB storage $0.30 + daily clean-up (at least $1).
+# Fixed-size instances (no autoscaling), so a traffic spike makes the site
+# slower, never the bill bigger.
+#
+# Don't change a resource's `name:` once it exists: in a Blueprint a new name means a
+# NEW service and a NEW, EMPTY database.
 
-databases:
-  - name: mathsprout-db
-    plan: basic-256mb          # ~$6/mo + storage; upgrade to basic-1gb when it gets busy
-    databaseName: mathsprout
-    user: mathsprout
+projects:
+  - name: prairiesums
+    environments:
+      - name: production
 
-services:
-  - type: web
-    name: mathsprout
-    runtime: docker
-    plan: starter              # ~$7/mo, 0.5 CPU / 512 MB; "standard" when traffic grows
-    healthCheckPath: /api/health
-    envVars:
-      - key: DATABASE_URL
-        fromDatabase: { name: mathsprout-db, property: connectionString }
-      - key: WEB_CONCURRENCY
-        value: "3"
-      - fromGroup: mathsprout-settings
+        databases:
+          - name: prairiesums-db
+            plan: 0.1c-256mb       # $6/mo; next size up: 0.5c-1g ($19)
+            region: oregon
+            postgresMajorVersion: "18"
+            diskSizeGB: 1          # $0.30/GB. Left out, Render picks 15 GB. Can grow, never shrink.
+            databaseName: prairiesums
+            user: prairiesums
+            ipAllowList: []        # only our own Render services can connect, not the internet
 
-  # Daily clean-up (old per-question answers, abandoned sheets). Billed per minute run.
-  - type: cron
-    name: mathsprout-daily-cleanup
-    runtime: docker
-    plan: starter
-    schedule: "0 9 * * *"      # 09:00 UTC, night time in North America
-    dockerCommand: python manage.py purge_old_data
-    envVars:
-      - key: DATABASE_URL
-        fromDatabase: { name: mathsprout-db, property: connectionString }
-      - fromGroup: mathsprout-settings
+        services:
+          - type: web
+            name: prairiesums
+            runtime: docker
+            plan: 0.5c-512mb       # $7/mo; next size up: 1c-2g ($25)
+            region: oregon
+            branch: main
+            healthCheckPath: /api/health
+            envVars:
+              - key: DATABASE_URL
+                fromDatabase: { name: prairiesums-db, property: connectionString }
+              - key: WEB_CONCURRENCY
+                value: "3"
+              # Render asks for these once, when the Blueprint is created.
+              # (sync: false is ignored inside an envVarGroup, so they must stay here.)
+              - key: SITE_URL                 # https://prairiesums.onrender.com (no trailing slash)
+                sync: false
+              - key: ALLOWED_HOSTS            # prairiesums.onrender.com
+                sync: false
+              - key: CSRF_TRUSTED_ORIGINS     # https://prairiesums.onrender.com
+                sync: false
+              - fromGroup: prairiesums-settings
+              # Payments and email are off until their settings from .env.example are added
+              # in the dashboard (this service > Environment). Syncs keep what you add there.
 
-envVarGroups:
-  - name: mathsprout-settings
-    envVars:
-      - key: SECRET_KEY
-        generateValue: true
-      - key: SITE_URL                 # e.g. https://prairiesums.example (no trailing slash)
-        sync: false
-      - key: ALLOWED_HOSTS            # e.g. prairiesums.example,www.prairiesums.example,<service>.onrender.com
-        sync: false
-      - key: CSRF_TRUSTED_ORIGINS     # e.g. https://prairiesums.example,https://www.prairiesums.example
-        sync: false
-      - key: NUM_PROXIES              # 1 = Render only; 2 = Cloudflare in front of Render
-        value: "1"
-      - key: STRIPE_SECRET_KEY
-        sync: false
-      - key: STRIPE_WEBHOOK_SECRET
-        sync: false
-      - key: STRIPE_PRICE_MONTHLY_USD   # all four prices are needed for billing to switch on
-        sync: false
-      - key: STRIPE_PRICE_YEARLY_USD
-        sync: false
-      - key: STRIPE_PRICE_MONTHLY_CAD
-        sync: false
-      - key: STRIPE_PRICE_YEARLY_CAD
-        sync: false
-      - key: STRIPE_FOUNDING_PROMO_ID   # promo_... for the founding-family offer; empty = none
-        sync: false
-      - key: DEFAULT_FROM_EMAIL
-        sync: false
-      - key: EMAIL_HOST
-        sync: false
-      - key: EMAIL_PORT
-        value: "587"
-      - key: EMAIL_HOST_USER
-        sync: false
-      - key: EMAIL_HOST_PASSWORD
-        sync: false
+          # Daily clean-up (old per-question answers, abandoned sheets). Billed per second
+          # of running time, with a $1/mo minimum.
+          - type: cron
+            name: prairiesums-daily-cleanup
+            runtime: docker
+            plan: 0.5c-512mb
+            region: oregon
+            branch: main
+            schedule: "0 9 * * *"  # 09:00 UTC, night time in North America
+            dockerCommand: python manage.py purge_old_data
+            envVars:
+              - key: DATABASE_URL
+                fromDatabase: { name: prairiesums-db, property: connectionString }
+              - fromGroup: prairiesums-settings
+
+        envVarGroups:
+          - name: prairiesums-settings
+            envVars:
+              - key: SECRET_KEY
+                generateValue: true
+              - key: NUM_PROXIES       # 1 = Render only; 2 = Cloudflare in front of Render
+                value: "1"
