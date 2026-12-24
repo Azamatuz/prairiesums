@@ -136,10 +136,10 @@ domain.
 1. Push the repo to GitHub. CI (`.github/workflows/ci.yml`) runs backend tests, frontend
    tests and a Docker build.
 2. In Render: **New → Blueprint**, pick the repo. `render.yaml` creates the web service,
-   the Postgres database and the daily clean-up job. Render renamed its plan ids in
-   2026; if the Blueprint complains, update `plan:` from render.com/docs/blueprint-spec.
-3. Fill in the env vars it asks for (see `.env.example`): `SITE_URL`, `ALLOWED_HOSTS`,
-   `CSRF_TRUSTED_ORIGINS`, email SMTP settings, and Stripe (start with **test** keys).
+   the Postgres database and the daily clean-up job (about $14.30 a month in total).
+3. Fill in the three env vars it asks for (see `.env.example`): `SITE_URL`,
+   `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. Later, add the email SMTP settings and
+   Stripe (start with **test** keys) on the web service's Environment page.
 4. Create a superuser once: Render shell → `python manage.py createsuperuser`.
 5. Custom domain: add it in Render, then optionally move DNS to Cloudflare (proxied).
 
