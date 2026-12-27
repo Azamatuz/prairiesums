@@ -63,13 +63,13 @@ a { color: var(--sky); }
 
 /* ---------- layout ---------- */
 .site-header {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem;
   padding: 0.75rem 1.5rem; background: #fff; border-bottom: 3px solid var(--sun);
 }
 .brand { font-weight: 800; font-size: 1.35rem; color: var(--ink); text-decoration: none;
   display: inline-flex; align-items: center; gap: 0.35rem; }
 .brand-logo { display: inline-block; vertical-align: middle; flex: none; }
-.site-nav { display: flex; align-items: center; gap: 1rem; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
 .site-nav a { color: var(--ink); font-weight: 700; text-decoration: none; }
 .site-nav a.router-link-active { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 3px; }
 .country-picker select {
@@ -301,8 +301,9 @@ a { color: var(--sky); }
 
 /* ---------- print builder / preview ---------- */
 .form { display: grid; gap: 1.1rem; max-width: 34rem; }
-.field { display: grid; gap: 0.3rem; border: 0; padding: 0; margin: 0; font-weight: 700; }
-.field select { font: inherit; font-weight: 600; min-height: 48px; padding: 0.3rem 0.6rem; border: 3px solid var(--line); border-radius: 12px; background: #fff; }
+/* minmax(0, 1fr) and min-width: 0 let a field shrink to its card, however long an option is */
+.field { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 0.3rem; border: 0; padding: 0; margin: 0; font-weight: 700; }
+.field select { max-width: 100%; text-overflow: ellipsis; font: inherit; font-weight: 600; min-height: 48px; padding: 0.3rem 0.6rem; border: 3px solid var(--line); border-radius: 12px; background: #fff; }
 .segmented { display: inline-flex; gap: 0.5rem; }
 .segmented label { min-width: 64px; min-height: 48px; display: grid; place-items: center; border: 3px solid var(--line); border-radius: 12px; cursor: pointer; }
 .segmented label.on { background: var(--sun); border-color: var(--sun-deep); }

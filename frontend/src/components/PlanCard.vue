@@ -117,7 +117,7 @@ async function setCancel(cancel) {
           <button type="button" class="btn primary small" :disabled="busy" @click="confirming = false">{{ t('plan.cancelNo') }}</button>
         </div>
       </div>
-      <div v-else class="form-actions">
+      <div v-else class="equal-actions">
         <button v-if="ending" type="button" class="btn primary small" :disabled="busy" @click="setCancel(false)">
           {{ t('plan.resume') }}
         </button>
