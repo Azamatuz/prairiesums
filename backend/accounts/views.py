@@ -1,4 +1,5 @@
 """Parent auth, parent PIN, and child profiles (all under /api/)."""
+import logging
 import re
 
 from django.conf import settings
@@ -25,6 +26,8 @@ from .geo import visitor_country
 from .models import ChildProfile, User
 from .permissions import PARENT_UNLOCKED, enforce_csrf, parent_unlocked, require_parent
 from .plans import limits, plan_key
+
+log = logging.getLogger(__name__)
 
 PIN_RE = re.compile(r"^\d{4}$")
 NUMBER_RUN = re.compile(r"\d{3,}")
@@ -174,7 +177,7 @@ def logout_view(request):
 @throttle_classes([AuthThrottle])
 def password_reset(request):
     """{email} -> emails a reset link. Always answers 200 so it can't be used
-    to find out which emails have accounts."""
+    to find out which emails have accounts, even when the email can't be sent."""
     enforce_csrf(request)
     email = str(_data(request).get("email", "")).strip().lower()
     user = User.objects.filter(email__iexact=email, is_active=True).first()
@@ -182,13 +185,16 @@ def password_reset(request):
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = default_token_generator.make_token(user)
         link = f"{settings.FRONTEND_URL}/reset/{uid}/{token}"
-        send_mail(
-            f"Reset your {settings.SITE_NAME} password",
-            f"Hi,\n\nTo choose a new password, open this link:\n{link}\n\n"
-            "If you didn't ask for this, you can ignore this email.\n",
-            None,
-            [user.email],
-        )
+        try:
+            send_mail(
+                f"Reset your {settings.SITE_NAME} password",
+                f"Hi,\n\nTo choose a new password, open this link:\n{link}\n\n"
+                "If you didn't ask for this, you can ignore this email.\n",
+                None,
+                [user.email],
+            )
+        except Exception:
+            log.exception("Couldn't send the password reset email to user %s", user.pk)
     return Response({"ok": True})
 
 

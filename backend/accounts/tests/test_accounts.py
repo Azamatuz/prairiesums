@@ -100,6 +100,18 @@ def test_password_reset_flow(client, parent):
     assert again.status_code == 400        # tokens are single-use
 
 
+def test_password_reset_same_answer_when_email_fails(client, parent, monkeypatch, caplog):
+    def broken(*args, **kwargs):
+        raise OSError("mail server down")
+
+    monkeypatch.setattr("accounts.views.send_mail", broken)
+    unknown = client.post("/api/auth/password-reset", {"email": "nobody@example.com"}, format="json")
+    known = client.post("/api/auth/password-reset", {"email": parent.email}, format="json")
+    assert (known.status_code, known.json()) == (unknown.status_code, unknown.json()) == (200, {"ok": True})
+    assert "Couldn't send the password reset email" in caplog.text   # we can still see it in the logs
+    assert parent.email not in caplog.text
+
+
 def test_password_reset_bad_token(client, parent):
     r = client.post("/api/auth/password-reset/confirm", {"uid": "zz", "token": "nope", "password": "abc-def-ghi-1"}, format="json")
     assert r.status_code == 400
