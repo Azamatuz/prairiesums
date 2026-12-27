@@ -4,7 +4,7 @@
 // The brand. Renaming the app = change this, SITE_NAME in backend/config/settings/base.py,
 // the <title> in index.html, and frontend/public/logo.svg (the logo).
 export const BRAND = 'Prairie Sums'
-export const SUPPORT_EMAIL = 'support@prairiesums.example' // TODO: real address
+export const SUPPORT_EMAIL = 'support@prairiesums.ca'
 
 const en = {
   app: { name: BRAND, tagline: 'Math practice that grows with your kid.', loading: 'Loading…' },
