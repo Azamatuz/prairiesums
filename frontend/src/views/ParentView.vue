@@ -204,12 +204,12 @@ async function logout() {
 
   <section aria-labelledby="settings-title">
     <h2 id="settings-title">{{ t('parent.settings') }}</h2>
-    <div class="features">
+    <div class="settings-grid">
       <InstallCard />
       <PlanCard />
       <div class="card">
         <h3>{{ t('parent.account') }}</h3>
-        <p>{{ auth.user.email }}</p>
+        <p class="account-email">{{ auth.user.email }}</p>
         <form class="inline-form" @submit.prevent="saveCountry">
           <label class="field">
             <span>{{ t('auth.country') }}</span>
