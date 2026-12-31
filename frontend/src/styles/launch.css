@@ -14,8 +14,9 @@
 .segmented { display: inline-flex; border: 2px solid var(--line, #ddd); border-radius: 999px; padding: 2px; background: #fff; }
 .segmented button { border: 0; background: transparent; padding: 0.3rem 0.9rem; border-radius: 999px; font: inherit; font-weight: 800; cursor: pointer; }
 .segmented button[aria-pressed="true"], .segmented button[aria-checked="true"] { background: var(--sun); }
-.interval-switch { align-self: flex-start; margin: 0.2rem 0 0.4rem; }
-.interval-switch button { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; }
+/* When the card is narrow the save tag drops under "Yearly", so the switch stays in its card. */
+.interval-switch { align-self: flex-start; max-width: 100%; margin: 0.2rem 0 0.4rem; border-radius: 26px; }
+.interval-switch button { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.1rem 0.35rem; min-width: 0; min-height: 40px; border-radius: 22px; }
 .interval-switch button[aria-checked="true"] .save-tag { background: #fff; }
 .price-per { font-size: 1rem; font-weight: 700; color: var(--ink-soft); }
 .save-line { margin: 0; font-weight: 800; color: var(--right); }
